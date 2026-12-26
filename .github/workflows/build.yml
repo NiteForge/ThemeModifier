@@ -1,0 +1,24 @@
+name: Build
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Build & Pack .pext
+        shell: pwsh
+        run: .\build.ps1 -Pack
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ThemeModifier-Reforged-pext
+          path: dist/*.pext

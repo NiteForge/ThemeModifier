@@ -89,10 +89,21 @@ namespace ThemeModifier
 
                 if (File.Exists(ImageFramePath) && File.Exists(ImageShapePath))
                 {
-                    PluginSettings.Settings.BitmapFrame = new BitmapImage(new Uri(ImageFramePath));
-                    PluginSettings.Settings.BitmapShape = new BitmapImage(new Uri(ImageShapePath));
+                    PluginSettings.Settings.BitmapFrame = LoadFrozenBitmap(ImageFramePath);
+                    PluginSettings.Settings.BitmapShape = LoadFrozenBitmap(ImageShapePath);
                 }
             }
+        }
+
+        private static BitmapImage LoadFrozenBitmap(string path)
+        {
+            BitmapImage bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.UriSource = new Uri(path);
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
         }
 
 
@@ -117,9 +128,15 @@ namespace ThemeModifier
                     Title = ResourceProvider.GetString("LOCThemeModifierEditThemeConstants"),
                     Activated = () =>
                     {
-                        PluginSettings.Settings.OnlyEditConstant = true;
-                        this.OpenSettingsView();
-                        PluginSettings.Settings.OnlyEditConstant = false;
+                        try
+                        {
+                            PluginSettings.Settings.OnlyEditConstant = true;
+                            this.OpenSettingsView();
+                        }
+                        finally
+                        {
+                            PluginSettings.Settings.OnlyEditConstant = false;
+                        }
                     }
                 };
             }
